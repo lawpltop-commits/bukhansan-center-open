@@ -281,10 +281,17 @@
       if (info.special) cls.push('is-special');
       if (ds === state.today) cls.push('is-today');
       if (ds === state.selected) cls.push('is-selected');
-      var mark = info.closed ? '휴관' : (info.special ? info.special.label : '영업');
+      var mark;
+      if (info.closed) {
+        mark = '<span class="d-mark">휴관</span>';
+      } else if (info.special) {
+        mark = '<span class="d-mark">' + esc(info.special.label) + '</span><span class="d-time">' + esc(info.hours.open) + '<br>~' + esc(info.hours.close) + '</span>';
+      } else {
+        mark = '<span class="d-time">' + esc(info.hours.open) + '<br>~' + esc(info.hours.close) + '</span>';
+      }
       var aria = dateShort(ds) + ' ' + (info.closed ? '휴관 ' + info.reason : '영업 ' + info.hours.open + '~' + info.hours.close) + (info.special ? ' · ' + info.special.title : '');
       html += '<button type="button" class="' + cls.join(' ') + '" data-date="' + ds + '" role="gridcell" aria-label="' + esc(aria) + '"' + (ds === state.selected ? ' aria-selected="true"' : '') + '>' +
-        '<span class="d-num">' + d + '</span><span class="d-mark">' + esc(mark) + '</span></button>';
+        '<span class="d-num">' + d + '</span>' + mark + '</button>';
     }
     var total = startDow + daysInMonth;
     var tail = (7 - (total % 7)) % 7;

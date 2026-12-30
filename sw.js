@@ -1,10 +1,10 @@
 /* 오프라인 기본 캐시 — data/schedule.json 은 network-first, 그 외 같은 출처 파일은 cache-first */
-var CACHE = 'center-open-v2';
+var CACHE = 'center-open-v4';
 var SHELL = [
   './',
   './index.html',
-  './assets/style.css',
-  './assets/app.js',
+  './assets/style.css?v=3',
+  './assets/app.js?v=3',
   './data/schedule.json',
   './manifest.webmanifest',
   './icons/favicon.svg',

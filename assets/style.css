@@ -401,8 +401,21 @@ a { color: inherit; }
   overflow: hidden;
   font-family: inherit;
 }
-.cal-cell .d-num { font-size: 1.06rem; font-weight: 900; line-height: 1.15; }
-.cal-cell .d-mark { font-size: .62rem; font-weight: 900; line-height: 1.2; white-space: nowrap; }
+.cal-cell .d-num { font-size: 1.02rem; font-weight: 900; line-height: 1.1; }
+.cal-cell .d-mark { font-size: .62rem; font-weight: 900; line-height: 1.15; white-space: nowrap; }
+.cal-cell .d-time {
+  font-size: .6rem;
+  font-weight: 800;
+  line-height: 1.12;
+  color: var(--green);
+  text-align: center;
+  letter-spacing: -.03em;
+  font-variant-numeric: tabular-nums;
+  margin-top: 1px;
+}
+.cal-cell.is-sat .d-time { color: var(--blue); }
+.cal-cell.is-sun .d-time { color: #B91C1C; }
+.cal-cell.is-special .d-time { color: #854D0E; }
 .cal-cell.is-empty { background: transparent; border-color: transparent; cursor: default; pointer-events: none; }
 .cal-cell.is-sun .d-num { color: #DC2626; }
 .cal-cell.is-sat .d-num { color: var(--blue); }
@@ -418,14 +431,9 @@ a { color: inherit; }
 .cal-cell.is-special { background: #FEF9C3; border-color: #EAB308; }
 .cal-cell.is-special .d-mark { color: #854D0E; }
 .cal-cell.is-today { box-shadow: 0 0 0 3px var(--blue); border-color: var(--blue); z-index: 1; }
+.cal-cell.is-today .d-num { color: var(--blue); }
 .cal-cell.is-today .d-num::after {
-  content: "오늘";
-  display: block;
-  font-size: .52rem;
-  font-weight: 900;
-  color: var(--blue);
-  line-height: 1;
-  margin-top: 1px;
+  content: none;
 }
 .cal-cell.is-closed.is-today .d-num::after { color: #FDE68A; }
 .cal-cell.is-selected {
