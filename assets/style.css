@@ -52,8 +52,17 @@ a { color: inherit; }
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 6px 8px;
   font-size: .94rem;
+}
+.header-right {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px 8px;
+  margin-left: auto;
 }
 .brand { font-weight: 800; letter-spacing: -.01em; color: #DBEAFE; }
 .credit {
@@ -63,6 +72,32 @@ a { color: inherit; }
   letter-spacing: .02em;
   white-space: nowrap;
 }
+
+/* ── 홈 화면에 추가: 헤더 우측 pill 버튼 (파란 헤더 위 화이트 pill) ── */
+.a2hs-btn {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 34px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: #FFFFFF;
+  color: var(--navy);
+  font-weight: 800;
+  font-size: 12.5px;
+  letter-spacing: -.02em;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .25);
+  transition: transform .12s ease-out;
+}
+.a2hs-btn[hidden] { display: none; }
+.a2hs-btn .a2hs-plus { font-size: 14px; font-weight: 900; line-height: 1; margin-top: -1px; }
+.a2hs-btn:active { transform: scale(.96); }
 .site-title {
   margin: 2px 0 0;
   font-size: 1.62rem;
@@ -647,6 +682,79 @@ a { color: inherit; }
   background: #FFF7ED; border: 1.5px solid #FDBA74; border-radius: 12px;
   padding: 8px 10px; margin-bottom: 10px;
 }
+
+/* ── 홈 화면에 추가: 기기·브라우저별 큰 글씨 안내 모달 ── */
+.a2hs-modal { position: fixed; inset: 0; z-index: 200; display: flex; align-items: flex-end; justify-content: center; }
+.a2hs-modal[hidden] { display: none; }
+.a2hs-back { position: absolute; inset: 0; background: rgba(15, 23, 42, .55); }
+.a2hs-dialog {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  max-height: 90vh;
+  max-height: 90dvh;
+  display: flex;
+  flex-direction: column;
+  background: #FFFFFF;
+  border-radius: 26px 26px 0 0;
+  box-shadow: 0 -8px 30px rgba(15, 23, 42, .35);
+  animation: a2hsUp .2s ease-out;
+}
+@keyframes a2hsUp { from { transform: translateY(24px); opacity: .55; } to { transform: none; opacity: 1; } }
+.a2hs-head { flex: 0 0 auto; display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 18px 18px 6px; }
+.a2hs-head-txt { min-width: 0; }
+.a2hs-head h2 { margin: 0; font-size: 1.38rem; font-weight: 900; letter-spacing: -.02em; color: var(--ink); line-height: 1.25; }
+.a2hs-head p { margin: 4px 0 0; font-size: .94rem; font-weight: 800; color: var(--blue); line-height: 1.35; }
+.a2hs-x { flex: 0 0 auto; width: 48px; height: 48px; border: 0; border-radius: 50%; background: var(--blue-soft); color: var(--muted); font-size: 18px; font-weight: 800; cursor: pointer; }
+.a2hs-body { flex: 1 1 auto; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 10px 18px 4px; }
+.a2hs-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; counter-reset: a2hs; }
+.a2hs-steps li {
+  counter-increment: a2hs;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  background: #FFFFFF;
+  border: 2px solid var(--line);
+  border-radius: 18px;
+  font-size: 1.16rem;
+  font-weight: 800;
+  color: var(--ink);
+  line-height: 1.38;
+  word-break: keep-all;
+}
+.a2hs-steps li::before {
+  content: counter(a2hs);
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--navy);
+  color: #FFFFFF;
+  font-size: 1.12rem;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+.a2hs-note { margin: 12px 2px 0; font-size: .94rem; font-weight: 700; color: var(--muted); line-height: 1.45; }
+.a2hs-note[hidden] { display: none; }
+.a2hs-foot { flex: 0 0 auto; display: flex; padding: 12px 18px calc(16px + env(safe-area-inset-bottom)); }
+.a2hs-ok {
+  flex: 1 1 auto;
+  min-height: 56px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--navy);
+  color: #FFFFFF;
+  font-size: 1.08rem;
+  font-weight: 900;
+  cursor: pointer;
+}
+.a2hs-ok:active, .a2hs-x:active { transform: scale(.97); }
+:root.a2hs-lock, :root.a2hs-lock body { overflow: hidden; }
+@media (prefers-reduced-motion: reduce) { .a2hs-dialog { animation: none; } }
 
 /* ── 큰글씨 모드 ── */
 :root.big .site-title { font-size: 1.72rem; }

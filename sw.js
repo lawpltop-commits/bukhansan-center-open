@@ -1,11 +1,11 @@
 /* 오프라인 기본 캐시 — data/schedule.json 은 network-first, 그 외 같은 출처 파일은 cache-first
  * /api/* 와 /admin(및 관리자 자산)은 캐시하지 않고 항상 네트워크에서 바로 받습니다. */
-var CACHE = 'center-open-v5';
+var CACHE = 'center-open-v6';
 var SHELL = [
   './',
   './index.html',
-  './assets/style.css?v=4',
-  './assets/app.js?v=4',
+  './assets/style.css?v=5',
+  './assets/app.js?v=5',
   './data/schedule.json',
   './manifest.webmanifest',
   './icons/favicon.svg',

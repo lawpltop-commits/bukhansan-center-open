@@ -9,14 +9,17 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-  <link rel="stylesheet" href="assets/style.css?v=4">
+  <link rel="stylesheet" href="assets/style.css?v=5">
 </head>
 <body>
   <header class="site-header">
     <div class="header-inner">
       <div class="header-top">
         <span class="brand" id="brandTop">북한산 아이파크</span>
-        <span class="credit" id="credit">Created by JOON</span>
+        <div class="header-right">
+          <span class="credit" id="credit">Created by JOON</span>
+          <button type="button" class="a2hs-btn" id="a2hsBtn" hidden aria-haspopup="dialog" aria-controls="a2hsModal"><span class="a2hs-plus" aria-hidden="true">＋</span>홈 화면에 추가</button>
+        </div>
       </div>
       <h1 class="site-title" id="siteTitle">스포츠센터 오늘 열까?</h1>
     </div>
@@ -116,6 +119,27 @@
     </div>
   </div>
 
-  <script src="assets/app.js?v=4"></script>
+  <!-- 홈 화면에 추가 — 기기·브라우저별 큰 글씨 안내 모달 -->
+  <div class="a2hs-modal" id="a2hsModal" hidden>
+    <div class="a2hs-back" id="a2hsBack"></div>
+    <div class="a2hs-dialog" role="dialog" aria-modal="true" aria-labelledby="a2hsTitle" aria-describedby="a2hsSub">
+      <div class="a2hs-head">
+        <div class="a2hs-head-txt">
+          <h2 id="a2hsTitle">홈 화면에 추가</h2>
+          <p id="a2hsSub"></p>
+        </div>
+        <button type="button" class="a2hs-x" id="a2hsX" aria-label="닫기">✕</button>
+      </div>
+      <div class="a2hs-body">
+        <ol class="a2hs-steps" id="a2hsSteps"></ol>
+        <p class="a2hs-note" id="a2hsNote" hidden></p>
+      </div>
+      <div class="a2hs-foot">
+        <button type="button" class="a2hs-ok" id="a2hsOk">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/app.js?v=5"></script>
 </body>
 </html>

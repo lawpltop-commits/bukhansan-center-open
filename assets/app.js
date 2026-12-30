@@ -16,6 +16,15 @@
     dayEvents: {}
   };
 
+  /* 홈 화면에 추가(스마트 설치 버튼) 상태 */
+  var deferredInstall = null;   // beforeinstallprompt 이벤트 (안드로이드 크롬 등)
+  var a2hsInstalled = false;    // appinstalled 수신 여부
+
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    deferredInstall = e;
+  });
+
   function $(id) { return document.getElementById(id); }
   function pad2(n) { return n < 10 ? '0' + n : '' + n; }
   function parseDate(s) { var p = String(s).split('-').map(Number); return new Date(Date.UTC(p[0], p[1] - 1, p[2])); }
@@ -640,6 +649,144 @@
     }
   }
 
+  /* ══════════════ 홈 화면에 추가 (스마트 설치 버튼 · 기기별 큰 글씨 안내 모달) ══════════════ */
+  function a2hsIsStandalone() {
+    try {
+      return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+    } catch (e) { return false; }
+  }
+
+  /* 기기·브라우저 판별 → 큰 글씨 단계 안내 */
+  function a2hsGuide() {
+    var ua = navigator.userAgent || '';
+    var isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    var iosSteps = [
+      '화면 아래 공유 버튼(□↑) 누르기',
+      '아래로 내려 [홈 화면에 추가] 누르기',
+      '오른쪽 위 [추가] 누르기'
+    ];
+    // 카카오톡 등 인앱 브라우저 — 먼저 다른 브라우저로 열어야 함
+    if (/KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV|Line\/|DaumApps|Twitter/i.test(ua)) {
+      return {
+        sub: '카카오톡·앱 안에서 열었을 때',
+        steps: [
+          '오른쪽 아래 점 3개(⋮) → 다른 브라우저로 열기',
+          isIOS ? '화면 아래 공유 버튼(□↑) 누르기' : '오른쪽 위 점 3개(⋮) 누르기',
+          isIOS ? '아래로 내려 [홈 화면에 추가] → 오른쪽 위 [추가] 누르기' : '[홈 화면에 추가] → [추가] 누르기'
+        ],
+        note: '카카오톡 같은 앱 안에서는 바로 추가할 수 없어요. 다른 브라우저로 연 뒤에 해 주세요.'
+      };
+    }
+    if (/SamsungBrowser/i.test(ua)) {
+      return {
+        sub: '삼성 인터넷에서 추가하는 방법',
+        steps: [
+          '오른쪽 아래 줄 3개(≡) 누르기',
+          '현재 페이지 추가 → 홈 화면 누르기',
+          '추가 누르기'
+        ],
+        note: ''
+      };
+    }
+    if (isIOS) {
+      return { sub: '아이폰 사파리에서 추가하는 방법', steps: iosSteps, note: '한 번 추가하면 홈 화면 아이콘으로 앱처럼 열려요.' };
+    }
+    if (/Android/i.test(ua)) {
+      return {
+        sub: '안드로이드 크롬에서 추가하는 방법',
+        steps: [
+          '오른쪽 위 점 3개(⋮) 누르기',
+          '홈 화면에 추가 누르기',
+          '추가(또는 설치) 누르기'
+        ],
+        note: ''
+      };
+    }
+    return {
+      sub: '컴퓨터 브라우저에서 추가하는 방법',
+      steps: [
+        '주소창 오른쪽 설치 아이콘 누르기',
+        '또는 브라우저 메뉴 → 홈 화면/앱에 추가 누르기'
+      ],
+      note: '휴대폰에서는 화면 아래 공유 버튼이나 브라우저 메뉴로 추가할 수 있어요.'
+    };
+  }
+
+  function closeA2hsModal() {
+    var modal = $('a2hsModal');
+    if (!modal || modal.hidden) return;
+    modal.hidden = true;
+    modal.classList.remove('is-open');
+    document.documentElement.classList.remove('a2hs-lock');
+    var btn = $('a2hsBtn');
+    if (btn && !btn.hidden) { try { btn.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
+  }
+
+  function openA2hsModal() {
+    var modal = $('a2hsModal');
+    if (!modal) return;
+    var g = a2hsGuide();
+    $('a2hsSub').textContent = g.sub;
+    var steps = $('a2hsSteps');
+    steps.innerHTML = '';
+    for (var i = 0; i < g.steps.length; i++) {
+      var li = document.createElement('li');
+      li.textContent = g.steps[i];
+      steps.appendChild(li);
+    }
+    var note = $('a2hsNote');
+    note.textContent = g.note || '';
+    note.hidden = !g.note;
+    modal.hidden = false;
+    modal.classList.add('is-open');
+    document.documentElement.classList.add('a2hs-lock');
+    var ok = $('a2hsOk');
+    if (ok) { try { ok.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
+  }
+
+  /* beforeinstallprompt 가 있으면(안드로이드 크롬 등) 브라우저 공식 설치 팝업을 바로 띄웁니다 */
+  function tryNativeInstallPrompt() {
+    if (!deferredInstall) return Promise.resolve(false);
+    var ev = deferredInstall;
+    deferredInstall = null;
+    return Promise.resolve()
+      .then(function () { return ev.prompt(); })
+      .then(function () { return ev.userChoice; })
+      .then(function () { return true; }, function () { return true; });
+  }
+
+  function setupA2hs() {
+    var btn = $('a2hsBtn');
+    var modal = $('a2hsModal');
+    if (!btn || !modal) return;
+    var sync = function () { btn.hidden = a2hsInstalled || a2hsIsStandalone(); };
+    sync();
+    window.addEventListener('appinstalled', function () {
+      a2hsInstalled = true;
+      deferredInstall = null;
+      closeA2hsModal();
+      sync();
+    });
+    if (window.matchMedia) {
+      try {
+        var mq = window.matchMedia('(display-mode: standalone)');
+        if (mq && mq.addEventListener) mq.addEventListener('change', sync);
+      } catch (e) { /* ignore */ }
+    }
+    btn.addEventListener('click', function () {
+      tryNativeInstallPrompt().then(function (handled) {
+        if (!handled) openA2hsModal();
+      });
+    });
+    var back = $('a2hsBack');
+    if (back) back.addEventListener('click', closeA2hsModal);
+    var x = $('a2hsX');
+    if (x) x.addEventListener('click', closeA2hsModal);
+    var ok = $('a2hsOk');
+    if (ok) ok.addEventListener('click', closeA2hsModal);
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeA2hsModal(); });
+  }
+
   /* ══════════════ 시작 ══════════════ */
   function init(data, extras) {
     state.data = data;
@@ -689,6 +836,7 @@
     $('airCard').addEventListener('click', loadWeather);
 
     applyBig(safeGet('centerOpenBig') === '1');
+    setupA2hs();   // 홈 화면에 추가 버튼 (standalone 이면 숨김)
 
     // 오늘 화면은 시간이 흐르면 마감 안내가 바뀌므로 1분마다 갱신
     setInterval(function () {

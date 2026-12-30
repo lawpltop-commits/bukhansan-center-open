@@ -18,11 +18,11 @@ export default async function staticTest(t) {
   const readme = read('README.md');
 
   t.section('입주민 화면 · 캐시 버전');
-  t.match(indexHtml, /assets\/style\.css\?v=4/, 'index.html style.css?v=4');
-  t.match(indexHtml, /assets\/app\.js\?v=4/, 'index.html app.js?v=4');
-  t.match(swJs, /center-open-v5/, 'sw.js CACHE center-open-v5');
-  t.match(swJs, /assets\/style\.css\?v=4/, 'sw.js SHELL style v4');
-  t.match(swJs, /assets\/app\.js\?v=4/, 'sw.js SHELL app v4');
+  t.match(indexHtml, /assets\/style\.css\?v=5/, 'index.html style.css?v=5');
+  t.match(indexHtml, /assets\/app\.js\?v=5/, 'index.html app.js?v=5');
+  t.match(swJs, /center-open-v6/, 'sw.js CACHE center-open-v6');
+  t.match(swJs, /assets\/style\.css\?v=5/, 'sw.js SHELL style v5');
+  t.match(swJs, /assets\/app\.js\?v=5/, 'sw.js SHELL app v5');
   t.match(swJs, /\/api\//, 'sw.js /api/ 우회');
   t.match(swJs, /\/admin/, 'sw.js /admin 우회');
   t.match(swJs, /\/assets\/admin\./, 'sw.js admin 자산 우회');
@@ -37,6 +37,31 @@ export default async function staticTest(t) {
   t.match(appJs, /noticesReady/, 'app.js: noticesReady 폴백');
   // "badge" 공지는 기존 tone/tag 형식으로 변환
   t.match(appJs, /toneFromBadge/, 'app.js: 배지 → 색 변환');
+
+  t.section('입주민 화면 — 상단 스마트 홈 화면에 추가 버튼 · 기기별 안내 모달');
+  t.match(indexHtml, /class="header-right"/, 'index: 헤더 우측 영역(header-right)');
+  t.match(indexHtml, /<button[^>]*class="a2hs-btn"[^>]*id="a2hsBtn"[^>]*hidden[^>]*>[\s\S]{0,120}?홈 화면에 추가<\/button>/, 'index: 헤더 우측 pill 버튼 id="a2hsBtn" (처음엔 hidden)');
+  t.match(indexHtml, /class="a2hs-modal" id="a2hsModal" hidden/, 'index: a2hsModal (처음엔 hidden)');
+  t.match(indexHtml, /role="dialog"[^>]*aria-modal="true"[^>]*aria-labelledby="a2hsTitle"/, 'index: a2hsModal dialog 속성');
+  t.match(indexHtml, /id="a2hsX"[^>]*aria-label="닫기"/, 'index: 모달 닫기 X');
+  t.match(indexHtml, /id="a2hsOk"[^>]*>닫기<\/button>/, 'index: 모달 닫기 버튼');
+  t.match(indexHtml, /id="a2hsBack"/, 'index: 모달 바깥 배경(a2hsBack)');
+  t.match(indexHtml, /id="a2hsSteps"/, 'index: 모달 단계 목록');
+  t.ok(appJs.includes('display-mode: standalone') && appJs.includes('navigator.standalone === true') && /function a2hsIsStandalone/.test(appJs), 'app.js: standalone 판별 → 버튼 자동 숨김');
+  t.ok(appJs.includes("addEventListener('beforeinstallprompt'") && appJs.includes('e.preventDefault()') && appJs.includes('deferredInstall = e'), 'app.js: beforeinstallprompt 캡처');
+  t.ok(/function tryNativeInstallPrompt/.test(appJs) && appJs.includes('ev.prompt()') && appJs.includes('ev.userChoice'), 'app.js: deferredPrompt.prompt() 즉시 호출');
+  t.ok(appJs.includes("addEventListener('appinstalled'") && appJs.includes('a2hsInstalled = true') && appJs.includes('btn.hidden = a2hsInstalled || a2hsIsStandalone()'), 'app.js: appinstalled → 버튼 숨김');
+  t.ok(appJs.includes('KAKAOTALK') && appJs.includes('오른쪽 아래 점 3개(⋮) → 다른 브라우저로 열기'), 'app.js: 카톡·인앱 → 다른 브라우저로 열기');
+  t.ok(/iPhone\|iPad\|iPod/.test(appJs) && appJs.includes('화면 아래 공유 버튼(□↑) 누르기') && appJs.includes('아래로 내려 [홈 화면에 추가] 누르기') && appJs.includes('오른쪽 위 [추가] 누르기'), 'app.js: 아이폰 사파리 3단계');
+  t.ok(appJs.includes('SamsungBrowser') && appJs.includes('오른쪽 아래 줄 3개(≡) 누르기') && appJs.includes('현재 페이지 추가 → 홈 화면 누르기') && appJs.includes('추가 누르기'), 'app.js: 삼성 인터넷 안내');
+  t.ok(appJs.includes('오른쪽 위 점 3개(⋮) 누르기') && appJs.includes('홈 화면에 추가 누르기') && appJs.includes('추가(또는 설치) 누르기'), 'app.js: 안드로이드 크롬 안내');
+  t.ok(appJs.includes('컴퓨터 브라우저에서 추가하는 방법') && appJs.includes('주소창 오른쪽 설치 아이콘 누르기') && appJs.includes('홈 화면/앱에 추가'), 'app.js: 데스크탑 안내');
+  t.ok(/function closeA2hsModal/.test(appJs) && appJs.includes("e.key === 'Escape'") && appJs.includes("back.addEventListener('click', closeA2hsModal)") && appJs.includes("ok.addEventListener('click', closeA2hsModal)") && appJs.includes("x.addEventListener('click', closeA2hsModal)"), 'app.js: 닫기 버튼 · 배경 클릭 · Escape');
+  t.ok(/setupA2hs\(\);/.test(appJs), 'app.js: init 에서 setupA2hs 호출');
+  const styleCss = read('assets/style.css');
+  t.ok(/\.a2hs-btn \{[^}]*border-radius: 999px/.test(styleCss) && /\.a2hs-btn\[hidden\] \{ display: none; \}/.test(styleCss), 'style.css: a2hs pill · hidden 숨김');
+  t.ok(/\.a2hs-modal\[hidden\] \{ display: none; \}/.test(styleCss) && /\.a2hs-steps li \{[\s\S]{0,400}?font-size: 1\.16rem/.test(styleCss), 'style.css: 큰 글씨 단계 스타일');
+  t.ok(/\.a2hs-ok \{[\s\S]{0,200}?min-height: 56px/.test(styleCss) && /@keyframes a2hsUp/.test(styleCss), 'style.css: 큰 닫기 버튼 · 모달 애니메이션');
 
   t.section('관리자 화면');
   t.match(adminHtml, /Created by JOON/, 'admin: Created by JOON');
