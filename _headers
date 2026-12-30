@@ -2,5 +2,13 @@
   Cache-Control: no-cache
 /sw.js
   Cache-Control: no-cache
+/api/*
+  Cache-Control: no-store
+/admin
+  Cache-Control: no-cache
+/admin/*
+  Cache-Control: no-cache
 /assets/*
   Cache-Control: public, max-age=3600
+/assets/admin*
+  Cache-Control: no-cache

@@ -4,6 +4,7 @@
 
   var DOW = ['일', '월', '화', '수', '목', '금', '토'];
   var KST_MS = 9 * 60 * 60 * 1000;
+  var EVENT_DEFAULT_LABEL = { maintenance: '보수', cleaning: '청소', hours: '단축', notice: '안내' };
   var state = {
     data: null,
     today: null,
@@ -11,7 +12,8 @@
     calY: 0,
     calM: 0, // 1~12
     selected: null,
-    big: false
+    big: false,
+    dayEvents: {}
   };
 
   function $(id) { return document.getElementById(id); }
@@ -35,12 +37,19 @@
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   }
+  function escBr(s) { return esc(s).replace(/\n/g, '<br>'); }
   function safeGet(key) { try { return window.localStorage.getItem(key); } catch (e) { return null; } }
   function safeSet(key, v) { try { window.localStorage.setItem(key, v); } catch (e) { /* ignore */ } }
 
-  /* ══════════════ 날짜 판정 (schedule.json 규칙) ══════════════ */
+  /* ══════════════ 날짜 판정 (schedule.json 규칙 + 관리자 날짜 일정) ══════════════ */
+  function eventOf(ds) {
+    return (state.dayEvents && state.dayEvents[ds]) || null;
+  }
+
   function closedInfo(ds) {
     var c = state.data.closed || {};
+    var ev = eventOf(ds);
+    if (ev && ev.kind === 'closed') return { closed: true, reason: ev.title || '임시휴관', kind: 'event', ord: 0, event: ev };
     if (c.dates && c.dates[ds]) return { closed: true, reason: c.dates[ds], kind: 'date', ord: 0 };
     var md = ds.slice(5);
     if (c.fixedMonthDay && c.fixedMonthDay[md]) return { closed: true, reason: c.fixedMonthDay[md], kind: 'fixed', ord: 0 };
@@ -61,16 +70,42 @@
   function dayInfo(ds) {
     var H = state.data.hours;
     var holName = (state.data.holidays || {})[ds] || '';
+    var ev = eventOf(ds);
     var sp = specialOf(ds);
+    var eventSpecial = null;
+    if (ev && ev.kind !== 'closed') {
+      eventSpecial = {
+        date: ds,
+        label: ev.label || EVENT_DEFAULT_LABEL[ev.kind] || '안내',
+        title: ev.title || '',
+        message: ev.message || '',
+        event: ev
+      };
+    }
+    var special = eventSpecial || sp;
     var ci = closedInfo(ds);
     var dow = dowOf(ds);
     if (ci) {
-      return { date: ds, closed: true, reason: ci.reason, kind: ci.kind, ord: ci.ord, holidayName: holName, special: sp, hours: null, type: 'closed' };
+      return {
+        date: ds, closed: true, reason: ci.reason, kind: ci.kind, ord: ci.ord, holidayName: holName,
+        special: (ci.kind === 'event' ? null : special), event: ev || null, hours: null, type: 'closed', hoursChanged: false
+      };
     }
-    if (holName) return { date: ds, closed: false, reason: '', holidayName: holName, special: sp, hours: H.holiday, type: 'holiday' };
-    if (dow === 0) return { date: ds, closed: false, reason: '', holidayName: '', special: sp, hours: H.sun, type: 'sun' };
-    if (dow === 6) return { date: ds, closed: false, reason: '', holidayName: '', special: sp, hours: H.sat, type: 'sat' };
-    return { date: ds, closed: false, reason: '', holidayName: '', special: sp, hours: H.weekday, type: 'weekday' };
+    var baseHours, type;
+    if (holName) { baseHours = H.holiday; type = 'holiday'; }
+    else if (dow === 0) { baseHours = H.sun; type = 'sun'; }
+    else if (dow === 6) { baseHours = H.sat; type = 'sat'; }
+    else { baseHours = H.weekday; type = 'weekday'; }
+    var hours = baseHours;
+    var hoursChanged = false;
+    if (ev && (ev.openTime || ev.closeTime)) {
+      hours = { label: '변경', short: '변경', open: ev.openTime || baseHours.open, close: ev.closeTime || baseHours.close };
+      hoursChanged = true;
+    }
+    return {
+      date: ds, closed: false, reason: '', holidayName: holName, special: special, event: ev || null,
+      hours: hours, type: type, hoursChanged: hoursChanged
+    };
   }
 
   function nextOpenDay(fromDs) {
@@ -97,7 +132,8 @@
     var extra = '';
     if (info.holidayName && !info.closed) extra = '오늘은 ' + info.holidayName + ' · 일/공휴일 시간(10:00~18:00)으로 운영해요.';
     if (info.holidayName && info.closed && info.kind !== 'fixed') extra = '오늘은 ' + info.holidayName + '입니다.';
-    if (info.special) extra = (extra ? extra + ' ' : '') + info.special.title + ' — ' + info.special.message;
+    if (info.special) extra = (extra ? extra + ' ' : '') + info.special.title + (info.special.message ? ' — ' + info.special.message : '');
+    if (info.closed && info.event && info.event.kind === 'closed' && info.event.message) extra = info.event.message;
 
     if (info.closed) {
       card.classList.add('is-closed');
@@ -145,12 +181,16 @@
   function renderNotices() {
     var list = $('noticeList');
     var notices = state.data.notices || [];
-    list.innerHTML = notices.map(function (n) {
-      return '<li class="notice">' +
-        '<span class="notice-tag tag-' + esc(n.tone || 'blue') + '">' + esc(n.tag || '안내') + '</span>' +
-        '<div class="notice-body"><p class="notice-title">' + esc(n.title) + '</p>' +
-        '<p class="notice-text">' + esc(n.body) + '</p></div></li>';
-    }).join('');
+    if (!notices.length) {
+      list.innerHTML = '<li class="notice"><div class="notice-body"><p class="notice-text">현재 공지사항이 없습니다.</p></div></li>';
+    } else {
+      list.innerHTML = notices.map(function (n) {
+        return '<li class="notice">' +
+          '<span class="notice-tag tag-' + esc(n.tone || 'blue') + '">' + esc(n.tag || '안내') + '</span>' +
+          '<div class="notice-body"><p class="notice-title">' + escBr(n.title) + '</p>' +
+          '<p class="notice-text">' + escBr(n.body) + '</p></div></li>';
+      }).join('');
+    }
     $('entryNote').textContent = state.data.entryNote || '';
   }
 
@@ -323,7 +363,11 @@
     if (info.closed) {
       badge = '휴관'; badgeCls = 'closed';
       hoursTxt = '휴관일';
-      msg = info.reason + (info.kind === 'sun' ? ' 정기휴관입니다.' : ' 휴관입니다.');
+      if (info.kind === 'event') {
+        msg = info.reason + (info.event && info.event.message ? ' — ' + info.event.message : '');
+      } else {
+        msg = info.reason + (info.kind === 'sun' ? ' 정기휴관입니다.' : ' 휴관입니다.');
+      }
     } else if (info.type === 'holiday') {
       badge = '공휴일 운영'; badgeCls = 'holiday';
       hoursTxt = info.hours.open + ' ~ ' + info.hours.close;
@@ -341,6 +385,9 @@
       hoursTxt = info.hours.open + ' ~ ' + info.hours.close;
       msg = '평일 운영시간(05:30~23:00)으로 운영합니다.';
     }
+    if (!info.closed && info.hoursChanged) {
+      msg = '이 날은 운영시간이 변경되었습니다 (' + info.hours.open + ' ~ ' + info.hours.close + ').';
+    }
     var sub = '';
     if (!info.closed) {
       var h = info.hours;
@@ -351,12 +398,14 @@
       var nh = dayInfo(nd).hours;
       sub = '다음 운영일: ' + dateShort(nd) + ' ' + nh.open + ' ~ ' + nh.close;
     }
-    var spHtml = info.special ? '<p class="cd-msg">📌 ' + esc(info.special.title) + ' — ' + esc(info.special.message) + '</p>' : '';
+    var spHtml = info.special
+      ? '<p class="cd-msg">📌 ' + escBr(info.special.title) + (info.special.message ? ' — ' + escBr(info.special.message) : '') + '</p>'
+      : '';
     box.innerHTML =
       '<p class="cd-date">' + dateLong(ds) + '</p>' +
       '<span class="cd-badge ' + badgeCls + '">' + badge + '</span>' +
       '<p class="cd-hours">' + esc(hoursTxt) + '</p>' +
-      '<p class="cd-msg">' + esc(msg) + '</p>' +
+      '<p class="cd-msg">' + escBr(msg) + '</p>' +
       spHtml +
       '<p class="cd-sub">' + esc(sub) + '</p>';
   }
@@ -572,9 +621,29 @@
     safeSet('centerOpenBig', state.big ? '1' : '0');
   }
 
+  /* ══════════════ 관리자 데이터(공지·날짜 일정) 병합 ══════════════ */
+  function toneFromBadge(b) {
+    return { '휴관': 'red', '보수': 'amber', '청소': 'amber', '예약': 'green' }[b] || 'blue';
+  }
+
+  function mergeExtras(data, extras) {
+    state.dayEvents = {};
+    if (!extras || extras.ok === false) return;
+    if (extras.noticesReady && Array.isArray(extras.notices)) {
+      data.notices = extras.notices.map(function (n) {
+        return { tag: n.badge || '안내', tone: toneFromBadge(n.badge), title: n.title, body: n.body, pinned: !!n.pinned };
+      });
+    }
+    var list = Array.isArray(extras.dayEvents) ? extras.dayEvents : [];
+    for (var i = 0; i < list.length; i++) {
+      if (list[i] && list[i].date) state.dayEvents[list[i].date] = list[i];
+    }
+  }
+
   /* ══════════════ 시작 ══════════════ */
-  function init(data) {
+  function init(data, extras) {
     state.data = data;
+    mergeExtras(data, extras);
     state.today = kstToday();
     state.calY = Number(state.today.slice(0, 4));
     state.calM = Number(state.today.slice(5, 7));
@@ -631,9 +700,14 @@
     document.documentElement.setAttribute('data-ready', '1');
   }
 
-  fetch('data/schedule.json', { cache: 'no-store' })
-    .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-    .then(init)
+  // 기본 데이터(data/schedule.json)와 관리자 데이터(/api/schedule)를 함께 불러옵니다.
+  // /api/schedule 이 404·오류·미연결이어도 기본 데이터만으로 화면이 그대로 동작합니다.
+  var basePromise = fetch('data/schedule.json', { cache: 'no-store' })
+    .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+  var apiPromise = fetchJson('/api/schedule', 4000).catch(function () { return null; });
+
+  Promise.all([basePromise, apiPromise])
+    .then(function (res) { init(res[0], res[1]); })
     .catch(function () {
       $('statusBadge').textContent = '불러오기 실패';
       $('statusHeadline').textContent = '운영 정보를 불러오지 못했어요';

@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>관리자 페이지 · 스포츠센터 오늘 열까?</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#1E3A8A">
+  <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="/assets/admin.css?v=1">
+</head>
+<body>
+  <header class="admin-header">
+    <div class="header-inner">
+      <div class="header-top">
+        <span class="brand">북한산 아이파크 스포츠센터</span>
+        <span class="credit">Created by JOON</span>
+      </div>
+      <div class="header-main">
+        <h1 class="site-title">관리자 페이지</h1>
+        <div class="header-actions">
+          <a class="head-link" href="/">입주민 화면 보기</a>
+          <button type="button" class="head-link head-logout" id="logoutBtn" hidden>로그아웃</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- ══════════════ 로그인 ══════════════ -->
+    <section id="loginView" class="login-card" aria-label="관리자 로그인" hidden>
+      <h2 class="login-title">관리자 로그인</h2>
+      <p class="login-desc">관리자 비밀번호(PIN)를 입력해 주세요.</p>
+      <form id="loginForm" autocomplete="off">
+        <label class="sr-only" for="pinInput">관리자 비밀번호</label>
+        <input type="password" id="pinInput" class="pin-input" inputmode="numeric" pattern="[0-9]*" maxlength="64"
+               placeholder="PIN" autocomplete="current-password" required>
+        <button type="submit" class="btn btn-primary" id="loginBtn">로그인</button>
+      </form>
+      <p class="form-msg is-error" id="loginMsg" hidden></p>
+      <p class="setup-note" id="pinSetupNote" hidden></p>
+    </section>
+
+    <!-- ══════════════ 관리 화면 ══════════════ -->
+    <section id="appView" hidden>
+      <div class="banner banner-warn" id="dbBanner" hidden></div>
+
+      <nav class="admin-tabs" role="tablist" aria-label="관리 메뉴">
+        <button type="button" class="admin-tab is-active" id="tabEvents" data-panel="events" role="tab" aria-selected="true">보수·청소·휴관 일정</button>
+        <button type="button" class="admin-tab" id="tabNotices" data-panel="notices" role="tab" aria-selected="false">공지사항 관리</button>
+      </nav>
+
+      <p class="toast" id="toast" role="status" aria-live="polite" hidden></p>
+
+      <!-- ── 보수·청소·휴관 일정 ── -->
+      <div class="panel" id="panelEvents" role="tabpanel" aria-labelledby="tabEvents">
+        <div class="card">
+          <h2 class="card-title" id="eventFormTitle">일정 등록</h2>
+          <form id="eventForm" autocomplete="off">
+            <div class="field">
+              <label for="evDate">날짜</label>
+              <input type="date" id="evDate" required>
+            </div>
+            <div class="field">
+              <span class="field-label">구분</span>
+              <div class="chip-row" id="evKindRow" role="group" aria-label="일정 구분">
+                <button type="button" class="chip chip-maintenance" data-kind="maintenance">보수</button>
+                <button type="button" class="chip chip-cleaning" data-kind="cleaning">청소</button>
+                <button type="button" class="chip chip-closed" data-kind="closed">임시휴관</button>
+                <button type="button" class="chip chip-hours" data-kind="hours">시간변경</button>
+                <button type="button" class="chip chip-notice" data-kind="notice">안내</button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="evLabel">달력 표시 글자</label>
+              <input type="text" id="evLabel" maxlength="6" placeholder="보수">
+              <p class="field-hint">달력 칸에 짧게 보일 글자입니다 (예: 보수·청소·휴관·단축).</p>
+            </div>
+            <div class="field">
+              <label for="evTitle">제목</label>
+              <input type="text" id="evTitle" maxlength="60" placeholder="예: 스쿼시장 천장 보수" required>
+            </div>
+            <div class="field">
+              <label for="evMessage">상세 안내</label>
+              <textarea id="evMessage" maxlength="300" rows="2" placeholder="입주민이 날짜를 눌렀을 때 표시됩니다."></textarea>
+            </div>
+            <div class="time-row" id="evTimeRow" hidden>
+              <div class="field">
+                <label for="evOpen">여는 시간</label>
+                <input type="time" id="evOpen">
+              </div>
+              <div class="field">
+                <label for="evClose">닫는 시간</label>
+                <input type="time" id="evClose">
+              </div>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" id="evSaveBtn">저장하기</button>
+              <button type="button" class="btn btn-ghost" id="evCancelBtn" hidden>수정 취소</button>
+            </div>
+            <p class="form-msg is-error" id="evMsg" hidden></p>
+          </form>
+        </div>
+
+        <h2 class="list-title">등록된 일정 <span class="count" id="evCount">0</span></h2>
+        <ul class="item-list" id="evList"></ul>
+        <p class="empty" id="evEmpty" hidden>아직 등록된 일정이 없습니다.</p>
+      </div>
+
+      <!-- ── 공지사항 관리 ── -->
+      <div class="panel" id="panelNotices" role="tabpanel" aria-labelledby="tabNotices" hidden>
+        <div class="card">
+          <h2 class="card-title" id="noticeFormTitle">공지 등록</h2>
+          <form id="noticeForm" autocomplete="off">
+            <div class="field">
+              <span class="field-label">배지</span>
+              <div class="chip-row" id="ntBadgeRow" role="group" aria-label="공지 배지">
+                <button type="button" class="chip chip-notice is-active" data-badge="안내">안내</button>
+                <button type="button" class="chip chip-closed" data-badge="휴관">휴관</button>
+                <button type="button" class="chip chip-maintenance" data-badge="보수">보수</button>
+                <button type="button" class="chip chip-cleaning" data-badge="청소">청소</button>
+                <button type="button" class="chip chip-reserve" data-badge="예약">예약</button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="ntTitle">제목</label>
+              <input type="text" id="ntTitle" maxlength="80" placeholder="예: 3월 2일(화) 임시휴관" required>
+            </div>
+            <div class="field">
+              <label for="ntBody">내용</label>
+              <textarea id="ntBody" maxlength="400" rows="3" placeholder="입주민 화면 공지사항에 표시됩니다." required></textarea>
+            </div>
+            <label class="check-row"><input type="checkbox" id="ntPinned"> <span>상단 고정</span></label>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" id="ntSaveBtn">공지 등록</button>
+              <button type="button" class="btn btn-ghost" id="ntCancelBtn" hidden>수정 취소</button>
+            </div>
+            <p class="form-msg is-error" id="ntMsg" hidden></p>
+          </form>
+        </div>
+
+        <div class="card seed-card" id="seedCard" hidden>
+          <h2 class="card-title">기본 공지 불러오기</h2>
+          <p class="seed-desc">아직 D1에 등록된 공지가 없어서 지금은 <b>data/schedule.json</b>의 기본 공지가 입주민 화면에 표시되고 있습니다.
+            그 공지들을 이 관리자 페이지에서 수정·삭제하려면 먼저 불러와 주세요.</p>
+          <button type="button" class="btn btn-outline" id="seedBtn">기본 공지 불러오기</button>
+        </div>
+
+        <h2 class="list-title">등록된 공지 <span class="count" id="ntCount">0</span></h2>
+        <ul class="item-list" id="ntList"></ul>
+        <p class="empty" id="ntEmpty" hidden>등록된 공지가 없습니다.</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="/assets/admin.js?v=1"></script>
+</body>
+</html>

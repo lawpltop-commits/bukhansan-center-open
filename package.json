@@ -1,0 +1,11 @@
+{
+  "name": "bukhansan-center-open",
+  "version": "1.1.0",
+  "private": true,
+  "type": "module",
+  "description": "북한산 아이파크 스포츠센터 오늘 열까? — Cloudflare Pages + D1 관리자 페이지",
+  "scripts": {
+    "test": "node tests/run.mjs",
+    "dev": "node tests/dev-server.mjs"
+  }
+}
