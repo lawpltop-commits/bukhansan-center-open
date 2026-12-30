@@ -1,0 +1,17 @@
+{
+  "name": "스포츠센터 오늘 열까? · 북한산 아이파크",
+  "short_name": "오늘 열까?",
+  "description": "북한산 아이파크 스포츠센터 오늘 영업 여부·운영시간·휴관일·운영달력·가격안내·GX 시간표",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F8FAFC",
+  "theme_color": "#1E3A8A",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>스포츠센터 오늘 열까? · 북한산 아이파크</title>
+  <meta name="description" content="북한산 아이파크 스포츠센터 오늘 영업 여부·운영시간·휴관일·가격안내·GX 시간표">
+  <meta name="theme-color" content="#1E3A8A">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-top">
+        <span class="brand" id="brandTop">북한산 아이파크</span>
+        <span class="credit" id="credit">Created by JOON</span>
+      </div>
+      <h1 class="site-title" id="siteTitle">스포츠센터 오늘 열까?</h1>
+    </div>
+  </header>
+
+  <nav class="tabbar" aria-label="화면 전환">
+    <div class="tabbar-inner" role="tablist">
+      <button type="button" class="tab is-active" id="tab-today" data-tab="today" role="tab" aria-selected="true">오늘</button>
+      <button type="button" class="tab" id="tab-calendar" data-tab="calendar" role="tab" aria-selected="false">운영달력</button>
+      <button type="button" class="tab" id="tab-price" data-tab="price" role="tab" aria-selected="false">가격안내</button>
+      <button type="button" class="tab" id="tab-guide" data-tab="guide" role="tab" aria-selected="false">GX·안내</button>
+    </div>
+  </nav>
+
+  <main class="wrap">
+    <!-- ══════════════ 오늘 ══════════════ -->
+    <section class="view" id="view-today" aria-label="오늘">
+      <div class="date-row">
+        <strong class="today-date" id="todayDateLabel">오늘 날짜</strong>
+        <button type="button" class="big-toggle" id="bigToggle" aria-pressed="false">큰글씨</button>
+      </div>
+
+      <article class="status-card" id="statusCard" aria-live="polite">
+        <span class="status-badge" id="statusBadge">OPEN · 영업중</span>
+        <h2 class="status-headline" id="statusHeadline">오늘 정상 오픈해요!</h2>
+        <p class="status-hours" id="statusHours">05:30 ~ 23:00</p>
+        <p class="status-sub" id="statusSub">마감까지 남은 시간</p>
+        <p class="status-next" id="statusNext"></p>
+      </article>
+
+      <h2 class="section-title">오늘의 날씨 · 미세먼지</h2>
+      <div class="weather-grid">
+        <article class="wx-card wx-weather" id="weatherCard" aria-live="polite">
+          <p class="wx-label" id="weatherPlace">도봉구 창동 날씨</p>
+          <p class="wx-main" id="weatherMain">불러오는 중…</p>
+          <p class="wx-sub" id="weatherSub">잠시만 기다려 주세요</p>
+          <p class="wx-line" id="weatherLine"></p>
+        </article>
+        <article class="wx-card wx-air" id="airCard" aria-live="polite">
+          <p class="wx-label">공기질 · 미세먼지</p>
+          <p class="wx-main" id="airMain">불러오는 중…</p>
+          <p class="wx-sub" id="airSub">잠시만 기다려 주세요</p>
+          <p class="wx-line" id="airLine"></p>
+        </article>
+      </div>
+
+      <h2 class="section-title">센터 공지사항</h2>
+      <ul class="notice-list" id="noticeList"></ul>
+
+      <p class="foot-note" id="entryNote">입장 마감은 운영 종료 30분 전입니다.</p>
+    </section>
+
+    <!-- ══════════════ 운영달력 ══════════════ -->
+    <section class="view" id="view-calendar" aria-label="운영달력" hidden>
+      <div class="cal-nav">
+        <button type="button" class="cal-nav-btn" id="calPrev" aria-label="이전 달">‹ 이전달</button>
+        <div class="cal-title-wrap">
+          <h2 class="cal-month" id="calMonthLabel">2026년 12월</h2>
+          <button type="button" class="cal-today-btn" id="calTodayBtn">오늘</button>
+        </div>
+        <button type="button" class="cal-nav-btn" id="calNext" aria-label="다음 달">다음달 ›</button>
+      </div>
+
+      <div class="cal-board">
+        <div class="cal-dow" aria-hidden="true">
+          <span class="dow-sun">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="dow-sat">토</span>
+        </div>
+        <div class="cal-grid" id="calGrid" role="grid" aria-label="운영 달력"></div>
+        <div class="cal-legend">
+          <span class="lg"><i class="dot dot-open"></i>정상 영업</span>
+          <span class="lg"><i class="dot dot-closed"></i>휴관일</span>
+          <span class="lg"><i class="dot dot-special"></i>특이</span>
+          <span class="lg"><i class="dot dot-today"></i>오늘</span>
+        </div>
+      </div>
+
+      <article class="cal-detail" id="calDetail" aria-live="polite"></article>
+
+      <h2 class="section-title">이달 주요 일정 요약</h2>
+      <div class="cal-summary" id="calSummary"></div>
+    </section>
+
+    <!-- ══════════════ 가격안내 ══════════════ -->
+    <section class="view" id="view-price" aria-label="가격안내" hidden>
+      <div id="priceContent"></div>
+    </section>
+
+    <!-- ══════════════ GX·안내 ══════════════ -->
+    <section class="view" id="view-guide" aria-label="GX·안내" hidden>
+      <div id="guideContent"></div>
+    </section>
+  </main>
+
+  <!-- 하단 액션 바 (오늘 탭에서만 보임) -->
+  <div class="action-bar" id="actionBar">
+    <div class="action-inner">
+      <a class="btn btn-primary" id="golfLink" href="https://bukhansan-golf-booking.pages.dev" target="_blank" rel="noopener">스크린골프 예약하러 가기</a>
+      <div class="action-row">
+        <a class="btn btn-amber" id="deskLink" href="tel:029990055">데스크 02-999-0055</a>
+        <button type="button" class="btn btn-outline" id="goCalendar">운영달력 보기</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/app.js"></script>
+</body>
+</html>
