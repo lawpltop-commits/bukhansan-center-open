@@ -1,5 +1,5 @@
 /* 오프라인 기본 캐시 — data/schedule.json 은 network-first, 그 외 같은 출처 파일은 cache-first */
-var CACHE = 'center-open-v1';
+var CACHE = 'center-open-v2';
 var SHELL = [
   './',
   './index.html',

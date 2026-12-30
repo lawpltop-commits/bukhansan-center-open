@@ -188,28 +188,22 @@
       .then(function (j) { if (timer) clearTimeout(timer); return j; }, function (e) { if (timer) clearTimeout(timer); throw e; });
   }
 
-  function weatherErr(cardId, mainId, subId, lineId) {
-    var c = $(cardId);
-    c.classList.add('is-error');
-    $(mainId).textContent = '날씨 조회 실패';
-    $(mainId).className = 'wx-main';
-    $(subId).textContent = '지금은 불러오지 못했어요';
-    $(lineId).textContent = '잠시 후 다시 열거나 눌러서 재시도';
+  function weatherErr(cardId, mainId, subId) {
+    $(cardId).classList.add('is-error');
+    $(mainId).textContent = '조회 실패';
+    $(subId).textContent = '재시도';
   }
 
   function loadWeather() {
     var w = state.data.weather || { lat: 37.653, lon: 127.047, place: '도봉구 창동' };
     var wCard = $('weatherCard'), aCard = $('airCard');
     wCard.classList.remove('is-error'); aCard.classList.remove('is-error');
-    $('weatherPlace').textContent = w.place + ' 날씨';
-    $('weatherMain').textContent = '불러오는 중…';
-    $('weatherMain').className = 'wx-main';
-    $('weatherSub').textContent = '잠시만 기다려 주세요';
-    $('weatherLine').textContent = '';
-    $('airMain').textContent = '불러오는 중…';
-    $('airMain').className = 'wx-main';
-    $('airSub').textContent = '잠시만 기다려 주세요';
-    $('airLine').textContent = '';
+    $('weatherMain').textContent = '날씨 …';
+    $('weatherMain').className = 'wx-chip-txt';
+    $('weatherSub').textContent = '';
+    $('airMain').textContent = '공기질 …';
+    $('airMain').className = 'wx-chip-txt';
+    $('airSub').textContent = '';
 
     var fUrl = 'https://api.open-meteo.com/v1/forecast?latitude=' + w.lat + '&longitude=' + w.lon +
       '&current=temperature_2m,apparent_temperature,weather_code' +
@@ -225,15 +219,14 @@
       var wm = WMO[code] || ['날씨', '🌡️'];
       var t = Math.round(Number(cur.temperature_2m));
       var tTxt = (isNaN(t) ? '-' : (t > 0 ? '+' + t : '' + t)) + '°';
-      $('weatherMain').textContent = wm[1] + ' ' + (wm[0] === '대체로 맑음' ? '맑음' : wm[0]) + ' ' + tTxt;
-      var tmax = daily.temperature_2m_max && daily.temperature_2m_max[0];
-      var tmin = daily.temperature_2m_min && daily.temperature_2m_min[0];
-      $('weatherSub').textContent = '최저 ' + (tmin > 0 ? '+' : '') + Math.round(tmin) + '° / 최고 ' + (tmax > 0 ? '+' : '') + Math.round(tmax) + '°';
+      $('weatherMain').textContent = wm[1] + ' ' + tTxt;
       var prob = daily.precipitation_probability_max && daily.precipitation_probability_max[0];
       prob = (prob == null || isNaN(prob)) ? 0 : Math.round(prob);
-      $('weatherLine').textContent = '강수 ' + prob + '% · ' + (prob >= 50 ? '우산 챙기세요 ☔' : '우산 불필요');
+      var tmax = daily.temperature_2m_max && daily.temperature_2m_max[0];
+      var tmin = daily.temperature_2m_min && daily.temperature_2m_min[0];
+      $('weatherSub').textContent = (prob >= 50 ? '☔' + prob + '% ' : '') + Math.round(tmin) + '°/' + Math.round(tmax) + '°';
     }).catch(function () {
-      weatherErr('weatherCard', 'weatherMain', 'weatherSub', 'weatherLine');
+      weatherErr('weatherCard', 'weatherMain', 'weatherSub');
     });
 
     fetchJson(aUrl, 8000).then(function (j) {
@@ -244,15 +237,14 @@
       var worst = g10 && g25 ? (order[g10.label] >= order[g25.label] ? g10 : g25) : (g10 || g25);
       var main = $('airMain');
       if (!worst) {
-        weatherErr('airCard', 'airMain', 'airSub', 'airLine');
+        weatherErr('airCard', 'airMain', 'airSub');
         return;
       }
-      main.textContent = '공기질 ' + worst.label;
-      main.className = 'wx-main ' + worst.cls;
-      $('airSub').textContent = '미세먼지 ' + Math.round(pm10) + (g10 ? ' (' + g10.label + ')' : '');
-      $('airLine').textContent = '초미세먼지 ' + Math.round(pm25) + (g25 ? ' (' + g25.label + ')' : '');
+      main.textContent = '공기 ' + worst.label;
+      main.className = 'wx-chip-txt ' + worst.cls;
+      $('airSub').textContent = '미세' + Math.round(pm10) + '·초' + Math.round(pm25);
     }).catch(function () {
-      weatherErr('airCard', 'airMain', 'airSub', 'airLine');
+      weatherErr('airCard', 'airMain', 'airSub');
     });
   }
 

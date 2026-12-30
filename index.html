@@ -39,6 +39,17 @@
         <button type="button" class="big-toggle" id="bigToggle" aria-pressed="false">큰글씨</button>
       </div>
 
+      <div class="wx-strip" aria-label="오늘의 날씨와 미세먼지">
+        <button type="button" class="wx-chip wx-chip-weather" id="weatherCard" aria-live="polite" title="눌러서 날씨 다시 불러오기">
+          <span class="wx-chip-txt" id="weatherMain">날씨 불러오는 중…</span>
+          <span class="wx-chip-sub" id="weatherSub"></span>
+        </button>
+        <button type="button" class="wx-chip wx-chip-air" id="airCard" aria-live="polite" title="눌러서 미세먼지 다시 불러오기">
+          <span class="wx-chip-txt" id="airMain">미세먼지 …</span>
+          <span class="wx-chip-sub" id="airSub"></span>
+        </button>
+      </div>
+
       <article class="status-card" id="statusCard" aria-live="polite">
         <span class="status-badge" id="statusBadge">OPEN · 영업중</span>
         <h2 class="status-headline" id="statusHeadline">오늘 정상 오픈해요!</h2>
@@ -47,23 +58,7 @@
         <p class="status-next" id="statusNext"></p>
       </article>
 
-      <h2 class="section-title">오늘의 날씨 · 미세먼지</h2>
-      <div class="weather-grid">
-        <article class="wx-card wx-weather" id="weatherCard" aria-live="polite">
-          <p class="wx-label" id="weatherPlace">도봉구 창동 날씨</p>
-          <p class="wx-main" id="weatherMain">불러오는 중…</p>
-          <p class="wx-sub" id="weatherSub">잠시만 기다려 주세요</p>
-          <p class="wx-line" id="weatherLine"></p>
-        </article>
-        <article class="wx-card wx-air" id="airCard" aria-live="polite">
-          <p class="wx-label">공기질 · 미세먼지</p>
-          <p class="wx-main" id="airMain">불러오는 중…</p>
-          <p class="wx-sub" id="airSub">잠시만 기다려 주세요</p>
-          <p class="wx-line" id="airLine"></p>
-        </article>
-      </div>
-
-      <h2 class="section-title">센터 공지사항</h2>
+      <h2 class="section-title section-title-compact">센터 공지사항</h2>
       <ul class="notice-list" id="noticeList"></ul>
 
       <p class="foot-note" id="entryNote">입장 마감은 운영 종료 30분 전입니다.</p>

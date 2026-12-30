@@ -146,16 +146,16 @@ a { color: inherit; }
 /* ── 상태 카드 ── */
 .status-card {
   position: relative;
-  border-radius: 22px;
-  padding: 20px 20px 18px;
+  border-radius: 20px;
+  padding: 15px 18px 14px;
   color: #fff;
   background: linear-gradient(140deg, var(--navy-dark) 0%, var(--navy) 60%, var(--blue) 100%);
-  box-shadow: 0 10px 24px rgba(30, 58, 138, .28);
+  box-shadow: 0 8px 20px rgba(30, 58, 138, .25);
   overflow: hidden;
 }
 .status-card.is-closed {
   background: linear-gradient(140deg, #7F1D1D 0%, #991B1B 55%, #B91C1C 100%);
-  box-shadow: 0 10px 24px rgba(153, 27, 27, .28);
+  box-shadow: 0 8px 20px rgba(153, 27, 27, .25);
 }
 .status-card.is-pre, .status-card.is-after {
   background: linear-gradient(140deg, #1E3A8A 0%, #1E40AF 55%, #2563EB 100%);
@@ -163,9 +163,9 @@ a { color: inherit; }
 .status-badge {
   display: inline-block;
   border-radius: 999px;
-  padding: 6px 14px;
+  padding: 5px 12px;
   font-weight: 900;
-  font-size: .95rem;
+  font-size: .86rem;
   background: #16A34A;
   color: #fff;
   letter-spacing: .01em;
@@ -173,34 +173,37 @@ a { color: inherit; }
 .status-card.is-closed .status-badge { background: #DC2626; color: #fff; box-shadow: 0 0 0 2px rgba(255,255,255,.35); }
 .status-card.is-pre .status-badge, .status-card.is-after .status-badge { background: #F59E0B; color: #1F1300; }
 .status-headline {
-  margin: 12px 0 4px;
-  font-size: 1.9rem;
-  line-height: 1.25;
+  margin: 8px 0 2px;
+  font-size: 1.55rem;
+  line-height: 1.22;
   font-weight: 900;
   letter-spacing: -.02em;
 }
 .status-hours {
-  margin: 2px 0 6px;
-  font-size: 2.6rem;
+  margin: 0 0 4px;
+  font-size: 2.25rem;
   font-weight: 900;
   letter-spacing: -.01em;
   color: #FDE68A;
-  line-height: 1.15;
+  line-height: 1.12;
   font-variant-numeric: tabular-nums;
 }
-.status-sub { margin: 0; font-size: 1rem; font-weight: 700; color: #E0EAFF; }
-.status-next { margin: 4px 0 0; font-size: .95rem; font-weight: 600; color: #FDE68A; min-height: 0; }
+.status-sub { margin: 0; font-size: .92rem; font-weight: 700; color: #E0EAFF; }
+.status-next { margin: 3px 0 0; font-size: .88rem; font-weight: 600; color: #FDE68A; min-height: 0; }
 .status-next:empty { display: none; }
 
 /* ── 섹션 제목 ── */
 .section-title {
-  font-size: 1.12rem;
+  font-size: 1.1rem;
   font-weight: 900;
-  margin: 22px 0 10px;
+  margin: 20px 0 8px;
   letter-spacing: -.02em;
   display: flex;
   align-items: center;
   gap: 8px;
+}
+.section-title-compact {
+  margin: 14px 0 8px;
 }
 .section-title::before {
   content: "";
@@ -211,37 +214,50 @@ a { color: inherit; }
   display: inline-block;
 }
 
-/* ── 날씨 카드 ── */
-.weather-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
+/* ── 상단 컴팩트 날씨 · 미세먼지 칩 ── */
+.wx-strip {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  margin-bottom: 10px;
 }
-.wx-card {
-  border-radius: var(--radius);
-  padding: 14px 14px 12px;
-  background: #fff;
-  border: 2px solid var(--blue-line);
+.wx-chip {
+  flex: 1;
   min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  border: 1.5px solid var(--blue-line);
+  border-radius: 12px;
+  padding: 7px 10px;
+  background: #EFF6FF;
+  color: var(--navy);
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
 }
-.wx-weather { background: linear-gradient(180deg, #EFF6FF 0%, #FFFFFF 100%); }
-.wx-air { background: linear-gradient(180deg, #ECFDF5 0%, #FFFFFF 100%); border-color: #A7F3D0; }
-.wx-label { margin: 0 0 2px; font-size: .82rem; font-weight: 800; color: var(--blue); }
-.wx-air .wx-label { color: #047857; }
-.wx-main {
-  margin: 0;
-  font-size: 1.55rem;
-  font-weight: 900;
-  line-height: 1.25;
-  letter-spacing: -.02em;
+.wx-chip-air {
+  background: #ECFDF5;
+  border-color: #A7F3D0;
+  color: #065F46;
 }
-.wx-weather .wx-main { color: var(--navy); }
-.wx-air .wx-main { color: #065F46; }
-.wx-sub { margin: 4px 0 0; font-size: .86rem; color: var(--muted); font-weight: 600; }
-.wx-line { margin: 6px 0 0; font-size: .86rem; font-weight: 800; color: var(--blue); }
-.wx-air .wx-line { color: #047857; }
-.wx-card.is-error .wx-main { font-size: 1.05rem; color: var(--muted); }
-.wx-card.is-error .wx-line { color: var(--red); }
+.wx-chip-txt {
+  font-size: .84rem;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.wx-chip-sub {
+  font-size: .72rem;
+  font-weight: 700;
+  color: var(--muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.wx-chip.is-error .wx-chip-txt { color: var(--muted); font-weight: 700; }
+.wx-chip.is-error .wx-chip-sub { color: var(--red); }
 .grade-good { color: #15803D !important; }
 .grade-mid { color: #1D4ED8 !important; }
 .grade-bad { color: #C2410C !important; }
